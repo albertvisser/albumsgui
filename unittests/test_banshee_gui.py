@@ -172,7 +172,6 @@ def test_mainwidget_init_2(monkeypatch, capsys):
                                        "called Widget.show\n")
 
 
-
 def test_mainwidget_go(monkeypatch, capsys):
     """unittest for banshee_gui.MainWidget.go
     """

@@ -467,9 +467,9 @@ def test_newline(monkeypatch, capsys):
     monkeypatch.setattr(testee.qtw, 'QFrame', mockqtw.MockFrame)
     assert isinstance(testee.newline('parent'), mockqtw.MockHBoxLayout)
     assert capsys.readouterr().out == ('called HBox.__init__\n'
-                                       'called Frame.__init__\n'
+                                       "called Frame.__init__ with args ('parent',) {}\n"
                                        'called Frame.setFrameShape with arg `---`\n'
-                                       'called HBox.addWidget with arg MockFrame\n')
+                                       'called HBox.addWidget with args Frame () {}\n')
 
 
 def test_button_strip(monkeypatch, capsys):
@@ -479,36 +479,36 @@ def test_button_strip(monkeypatch, capsys):
     monkeypatch.setattr(testee.qtw, 'QPushButton', mockqtw.MockPushButton)
     assert isinstance(testee.button_strip(MockHandler()), mockqtw.MockHBoxLayout)
     assert capsys.readouterr().out == ('called HBox.__init__\n'
-                                       'called HBox.addStretch\n'
-                                       'called HBox.addStretch\n')
+                                       'called HBox.addStretch with args ()\n'
+                                       'called HBox.addStretch with args ()\n')
     buttons = ['Cancel', 'Go', 'GoBack', 'Edit', 'New', 'Select', 'Start']
     handler = MockHandler()
     assert isinstance(testee.button_strip(handler, *buttons), mockqtw.MockHBoxLayout)
     assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            'called HBox.addStretch\n'
+            'called HBox.addStretch with args ()\n'
             f"called PushButton.__init__ with args ('Afbreken', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.parent().do_detail},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Uitvoeren', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.submit},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Uitvoeren en terug', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.submit_and_back},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Wijzigingen doorvoeren', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.submit},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Nieuwe opvoeren', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.new},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Terug naar Selectie', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.parent().do_select},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
+            "called HBox.addWidget with args PushButton () {}\n"
             f"called PushButton.__init__ with args ('Terug naar Startscherm', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.parent().do_start},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            'called HBox.addStretch\n')
+            "called HBox.addWidget with args PushButton () {}\n"
+            'called HBox.addStretch with args ()\n')
 
 
 def test_create_exitbutton(monkeypatch, capsys):
@@ -529,21 +529,21 @@ def test_exitbutton(monkeypatch, capsys):
     assert isinstance(testee.exitbutton(handler, handler.submit), mockqtw.MockHBoxLayout)
     assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            'called HBox.addStretch\n'
+            'called HBox.addStretch with args ()\n'
             f"called PushButton.__init__ with args ('E&xit', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.submit},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            'called HBox.addStretch\n')
+            "called HBox.addWidget with args PushButton () {}\n"
+            'called HBox.addStretch with args ()\n')
     assert isinstance(testee.exitbutton(handler, handler.submit, extrawidget='extra'),
                       mockqtw.MockHBoxLayout)
     assert capsys.readouterr().out == (
             'called HBox.__init__\n'
-            'called HBox.addStretch\n'
-            "called HBox.addWidget with arg extra\n"
+            'called HBox.addStretch with args ()\n'
+            "called HBox.addWidget with args extra () {}\n"
             f"called PushButton.__init__ with args ('E&xit', {handler}) {{}}\n"
             f"called Signal.connect with args ({handler.submit},)\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            'called HBox.addStretch\n')
+            "called HBox.addWidget with args PushButton () {}\n"
+            'called HBox.addStretch with args ()\n')
 
 
 # Main Window --------------
@@ -567,8 +567,8 @@ def test_main_init(monkeypatch, capsys):
     testobj = testee.MainFrame()
     assert capsys.readouterr().out == ('called Application.__init__\n'
                                        'called MainWindow.__init__\n'
-                                       'called MainWindow.move with args (300, 50)\n'
-                                       'called MainWindow.show\n'
+                                       'called MainFrame.move with args (300, 50)\n'
+                                       'called MainFrame.show\n'
                                        'called Main.do_start\n'
                                        'called Main.go\n')
     assert testobj.artist is None
@@ -2332,7 +2332,7 @@ def test_edittracks_add_new_item(monkeypatch, capsys):
     testobj.add_new_item()
     assert testobj.tracks == oldcount + 1  # 6
     assert capsys.readouterr().out == ('called ScrolledWidget.__init__\n'
-                                       'called ScrollBar.__init__\n'
+                                       'called ScrollBar.__init__ with args () {}\n'
                                        'called Artists.add_track_fields with arg `6`\n'
                                        'called Scrollbar.maximum\n'
                                        'called Scrollbar.setMaximum with value `167`\n'
@@ -2573,14 +2573,13 @@ def test_editrecs_add_new_item(monkeypatch, capsys):
     testobj.add_new_item()
     assert testobj.recs == oldcount + 1  # 6
     assert capsys.readouterr().out == ('called ScrolledWidget.__init__\n'
-                                       'called ScrollBar.__init__\n'
+                                       'called ScrollBar.__init__ with args () {}\n'
                                        'called Artists.add_rec_fields with arg `6`\n'
                                        'called Scrollbar.maximum\n'
                                        'called Scrollbar.setMaximum with value `135`\n'
                                        'called Scrollbar.maximum\n'
                                        'called Scrollbar.setValue with value `99`\n')
 
-# 1275->1278
 def test_editrecs_submit(monkeypatch, capsys):
     """unittest for albums_gui.EditRecordings.submit
     """
@@ -2795,7 +2794,6 @@ def test_artists_refresh_screen():
     method-to-test is empty
     """
 
-# 1373->1369
 def test_artists_submit(monkeypatch, capsys):
     """unittest for albums_gui.Artists.submit
     """
@@ -2813,7 +2811,7 @@ def test_artists_submit(monkeypatch, capsys):
     testobj.submit()
     assert capsys.readouterr().out == (
             f'called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n'
-            'called Application.setOverrideCursor with arg MockCursor\n'
+            'called Application.setOverrideCursor with arg Cursor\n'
             f'called MessageBox.information with args `{testobj}` `Albums` `Nothing changed`\n'
             'called Application.restoreOverrideCursor\n'
             'called Main.get_all_artists\n'
@@ -2825,7 +2823,7 @@ def test_artists_submit(monkeypatch, capsys):
     testobj.submit()
     assert capsys.readouterr().out == (
             f'called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n'
-            'called Application.setOverrideCursor with arg MockCursor\n'
+            'called Application.setOverrideCursor with arg Cursor\n'
             'called LineEdit.text\n'
             'called LineEdit.text\n'
             "called dmla.update_artists with args ([(0, 'x', 'y')],)\n"
@@ -2839,7 +2837,7 @@ def test_artists_submit(monkeypatch, capsys):
     testobj.submit()
     assert capsys.readouterr().out == (
             f'called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n'
-            'called Application.setOverrideCursor with arg MockCursor\n'
+            'called Application.setOverrideCursor with arg Cursor\n'
             'called LineEdit.text\n'
             'called LineEdit.text\n'
             "called dmla.update_artists with args ([(1, 'x', 'y')],)\n"
@@ -2854,7 +2852,7 @@ def test_artists_submit(monkeypatch, capsys):
     testobj.submit()
     assert capsys.readouterr().out == (
             f'called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n'
-            'called Application.setOverrideCursor with arg MockCursor\n'
+            'called Application.setOverrideCursor with arg Cursor\n'
             'called LineEdit.text\n'
             'called LineEdit.text\n'
             f'called MessageBox.information with args `{testobj}` `Albums` `Nothing changed`\n'
@@ -2878,7 +2876,7 @@ def test_artists_new(monkeypatch, capsys):
     testobj.new()
     assert testobj.last_artistid == highest + 1  # 6
     assert capsys.readouterr().out == ('called ScrolledWidget.__init__\n'
-                                       'called ScrollBar.__init__\n'
+                                       'called ScrollBar.__init__ with args () {}\n'
                                        'called Artists.add_artist_line with arg `6`\n'
                                        'called Scrollbar.maximum\n'
                                        'called Scrollbar.setMaximum with value `133`\n'

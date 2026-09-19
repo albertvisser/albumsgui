@@ -88,7 +88,7 @@ def test_create_treewidget(monkeypatch, capsys):
     result = testee.create_treewidget(win, ['xxx', 'yyy'], (10, -1))
     assert isinstance(result, testee.qtw.QTreeWidget)
     assert capsys.readouterr().out == (
-            "called Tree.__init__\n"
+            f"called TreeWidget.__init__ with args ({win},) {{}}\n"
             "called Tree.setColumnCount with arg `2`\n"
             "called Tree.header\n"
             "called Header.__init__\n"
@@ -96,17 +96,17 @@ def test_create_treewidget(monkeypatch, capsys):
             "called Header.setStretchLastSection with arg False\n"
             "called Tree.setColumnWidth with args 0, 10\n"
             "called Header.setSectionResizeMode with args (1, ResizeMode.Stretch)\n"
-            "called Tree.setMouseTracking with arg `True`\n"
+            "called TreeWidget.setMouseTracking with arg `True`\n"
             f"called Signal.connect with args ({testee.popuptext},)\n")
     result = testee.create_treewidget(win, ['xxx'], ())
     assert isinstance(result, testee.qtw.QTreeWidget)
     assert capsys.readouterr().out == (
-            "called Tree.__init__\n"
+            f"called TreeWidget.__init__ with args ({win},) {{}}\n"
             "called Tree.setColumnCount with arg `1`\n"
             "called Tree.header\n"
             "called Header.__init__\n"
             "called Tree.setHeaderLabels with arg `['xxx']`\n"
-            "called Tree.setMouseTracking with arg `True`\n"
+            "called TreeWidget.setMouseTracking with arg `True`\n"
             f"called Signal.connect with args ({testee.popuptext},)\n")
 
 
@@ -128,17 +128,17 @@ def test_create_updownbuttons(monkeypatch, capsys):
         "called PushButton.__init__ with args (namespace(),) {}\n"
         "called PushButton.setIcon with arg `icon0`\n"
         "called Size.__init__ with args (12, 12)\n"
-        "called PushButton.setIconSize with arg MockSize\n"
-        "called PushButton.setToolTip with arg `next item`\n"
+        "called PushButton.setIconSize with arg Size\n"
+        "called PushButton.setToolTip with arg 'next item'\n"
         f"called Signal.connect with args ({callback0},)\n"
-        "called HBox.addWidget with arg MockPushButton\n"
+        "called HBox.addWidget with args PushButton () {}\n"
         "called PushButton.__init__ with args (namespace(),) {}\n"
         "called PushButton.setIcon with arg `icon1`\n"
         "called Size.__init__ with args (12, 12)\n"
-        "called PushButton.setIconSize with arg MockSize\n"
-        "called PushButton.setToolTip with arg `previous item`\n"
+        "called PushButton.setIconSize with arg Size\n"
+        "called PushButton.setToolTip with arg 'previous item'\n"
         f"called Signal.connect with args ({callback1},)\n"
-        "called HBox.addWidget with arg MockPushButton\n")
+        "called HBox.addWidget with args PushButton () {}\n")
 
 
 def test_build_artist_name():
@@ -377,7 +377,7 @@ def test_wait_cursor(monkeypatch, capsys):
     assert capsys.readouterr().out == (
             # f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
             "called Cursor.__init__ with arg CursorShape.WaitCursor\n"
-            "called Application.setOverrideCursor with arg MockCursor\n"
+            "called Application.setOverrideCursor with arg Cursor\n"
             "called Application.restoreOverrideCursor\n")
 
 
@@ -683,7 +683,8 @@ def setup_cmpart(monkeypatch, capsys, widgets=True):
     if widgets:
         testobj.clementine_artists = mockqtw.MockTreeWidget()
         testobj.albums_artists = mockqtw.MockTreeWidget()
-        output += 'called Tree.__init__\ncalled Tree.__init__\n'
+        output += ('called TreeWidget.__init__ with args () {}\n'
+                   'called TreeWidget.__init__ with args () {}\n')
     assert capsys.readouterr().out == output
     return testobj
 
@@ -813,10 +814,10 @@ def test_cmpart_set_modified(monkeypatch, capsys):
     assert capsys.readouterr().out == "called PushButton.__init__ with args ('',) {}\n"
     testobj.set_modified(True)
     assert testobj.modified
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg True\n'
     testobj.set_modified(False)
     assert not testobj.modified
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg False\n'
 
 def test_cmpart_focus_artist(monkeypatch, capsys):
     """unittest for albumsmatcher.CompareArtists.focus_artist
@@ -825,14 +826,14 @@ def test_cmpart_focus_artist(monkeypatch, capsys):
 
     monkeypatch.setattr(testee.core.Qt, 'MatchFlag', types.SimpleNamespace(MatchFixedString=1))
     testobj.focus_artist('artist')
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        "called Tree.findItems with args ('artist', 1, 0)\n"
                                        'called Tree.topLevelItem with arg `0`\n'
                                        'called Tree.setCurrentItem with arg `Tree.topLevelItem`\n')
 
     monkeypatch.setattr(testobj.clementine_artists, 'findItems', lambda *x: ['xx'])
     testobj.focus_artist()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        'called Tree.setCurrentItem with arg `xx`\n')
 
 def test_cmpart_focus_next(monkeypatch, capsys):
@@ -869,7 +870,7 @@ def test_cmpart_focus_item(monkeypatch, capsys):
                         lambda: types.SimpleNamespace(row=lambda: 0))
     monkeypatch.setattr(testee.core.Qt, 'MatchFlag', types.SimpleNamespace(MatchFixedString=1))
     testobj.focus_item()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        "called Tree.findItems with args ('', 1, 1)\n"
                                        f'called MessageBox.information with args `{testobj}`'
                                        ' `appname` `No more unmatched items this way`\n')
@@ -877,21 +878,21 @@ def test_cmpart_focus_item(monkeypatch, capsys):
     monkeypatch.setattr(testobj.clementine_artists, 'indexFromItem',
                         lambda x: types.SimpleNamespace(row=lambda: 0))
     testobj.focus_item()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        f'called MessageBox.information with args `{testobj}`'
                                        ' `appname` `No more unmatched items this way`\n')
     currentindex = types.SimpleNamespace(row=lambda: 1)
     monkeypatch.setattr(testobj.clementine_artists, 'indexFromItem',
                         lambda *x: currentindex)
     testobj.focus_item()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        "called Tree.setCurrentItem with arg `xx`\n"
-                                       "called Tree.setCurrentIndex with arg"
+                                       "called TreeWidget.setCurrentIndex with arg"
                                        f" `{currentindex}`\n")
     monkeypatch.setattr(testobj.clementine_artists, 'indexFromItem',
                         lambda x: types.SimpleNamespace(row=lambda: 1))
     testobj.focus_item(forward=False)
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        f'called MessageBox.information with args `{testobj}`'
                                        ' `appname` `No more unmatched items this way`\n')
     monkeypatch.setattr(testobj.clementine_artists, 'currentIndex',
@@ -900,9 +901,9 @@ def test_cmpart_focus_item(monkeypatch, capsys):
     monkeypatch.setattr(testobj.clementine_artists, 'indexFromItem',
                         lambda *x: currentindex)
     testobj.focus_item(forward=False)
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        "called Tree.setCurrentItem with arg `xx`\n"
-                                       "called Tree.setCurrentIndex with arg"
+                                       "called TreeWidget.setCurrentIndex with arg"
                                        f" `{currentindex}`\n")
 
 def test_cmpart_check_deletable(monkeypatch, capsys):
@@ -913,10 +914,10 @@ def test_cmpart_check_deletable(monkeypatch, capsys):
     assert capsys.readouterr().out == "called PushButton.__init__ with args ('',) {}\n"
     testobj.new_artists = []
     testobj.check_deletable()
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg False\n'
     testobj.new_artists = ['called Tree.currentItem']
     testobj.check_deletable()
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg True\n'
 
 def test_cmpart_select_and_go(monkeypatch, capsys):
     """unittest for albumsmatcher.CompareArtists.select_and_go
@@ -1538,7 +1539,9 @@ def setup_cmpalb(monkeypatch, capsys, widgets=True):
         testobj.artist_list = mockqtw.MockComboBox()
         testobj.clementine_albums = mockqtw.MockTreeWidget()
         testobj.albums_albums = mockqtw.MockTreeWidget()
-        output += ('called ComboBox.__init__\ncalled Tree.__init__\ncalled Tree.__init__\n')
+        output += ('called ComboBox.__init__\n'
+                   'called TreeWidget.__init__ with args () {}\n'
+                   'called TreeWidget.__init__ with args () {}\n')
     assert capsys.readouterr().out == output
     return testobj
 
@@ -1770,10 +1773,10 @@ def test_cmpalb_set_modified(monkeypatch, capsys):
     assert capsys.readouterr().out == 'called PushButton.__init__ with args () {}\n'
     testobj.set_modified(True)
     assert testobj.modified is True
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg True\n'
     testobj.set_modified(False)
     assert testobj.modified is False
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg False\n'
 
 def test_cmpalb_update_navigation_buttons(monkeypatch, capsys):
     """unittest for albumsmatcher.CompareAlbums.update_navigation_buttons
@@ -1793,45 +1796,45 @@ def test_cmpalb_update_navigation_buttons(monkeypatch, capsys):
     monkeypatch.setattr(testobj.artist_list, 'currentIndex', lambda: 0)
     testobj.c_artists = []
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg False\n'
                                        'called CompareAlbums.focus_albums\n')
     monkeypatch.setattr(testobj.artist_list, 'currentIndex', lambda: 0)
     testobj.c_artists = ['x']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `False`\n'
-                                       'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg False\n'
+                                       'called PushButton.setEnabled with arg False\n'
                                        'called CompareAlbums.focus_albums\n')
     testobj.c_artists = ['x', 'y']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg False\n'
                                        'called CompareAlbums.focus_albums\n')
     monkeypatch.setattr(testobj.artist_list, 'currentIndex', lambda: 1)
     testobj.c_artists = []
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
                                        'called CompareAlbums.focus_albums\n')
     testobj.c_artists = ['x']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
                                        'called CompareAlbums.focus_albums\n')
     testobj.c_artists = ['x', 'y']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg False\n'
                                        'called CompareAlbums.focus_albums\n')
     testobj.c_artists = ['x', 'y', 'z']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg `True`\n'
-                                       'called PushButton.setEnabled with arg `True`\n'
+    assert capsys.readouterr().out == ('called PushButton.setEnabled with arg True\n'
+                                       'called PushButton.setEnabled with arg True\n'
                                        'called CompareAlbums.focus_albums\n')
 
 def test_cmpalb_get_albums(monkeypatch, capsys):
@@ -1903,21 +1906,21 @@ def test_cmpalb_focus_albums(monkeypatch, capsys):
         return item_0 if num == 0 else item_1
     testobj = setup_cmpalb(monkeypatch, capsys)
     testobj.focus_albums()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        'called Tree.topLevelItemCount\n'
                                        'called Tree.topLevelItem with arg `0`\n'
                                        'called Tree.setCurrentItem with arg `Tree.topLevelItem`\n')
     monkeypatch.setattr(testobj.clementine_albums, 'topLevelItem', mock_getitem)
     monkeypatch.setattr(testobj.clementine_albums, 'topLevelItemCount', lambda: 1)
     testobj.focus_albums()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        'called Tree.topLevelItem with index 0\n'
                                        'called TreeItem.text for column 1\n'
                                        'called Tree.topLevelItem with index 0\n'
                                        f'called Tree.setCurrentItem with arg `{item_0}`\n')
     monkeypatch.setattr(testobj.clementine_albums, 'topLevelItemCount', lambda: 2)
     testobj.focus_albums()
-    assert capsys.readouterr().out == ('called Tree.setFocus\n'
+    assert capsys.readouterr().out == ('called TreeWidget.setFocus\n'
                                        'called Tree.topLevelItem with index 0\n'
                                        'called TreeItem.text for column 1\n'
                                        'called Tree.topLevelItem with index 1\n'
@@ -2400,7 +2403,7 @@ def test_cmpalb_save_all(monkeypatch, capsys):
     assert testobj.albums_to_update == {}
     assert capsys.readouterr().out == (
             f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
-            "called Application.setOverrideCursor with arg MockCursor\n"
+            "called Application.setOverrideCursor with arg Cursor\n"
             "called Application.restoreOverrideCursor\n"
             "called save_appdata with args ([{}, {}],)\n"
             "called ComboBox.currentIndex\n"
@@ -2416,7 +2419,7 @@ def test_cmpalb_save_all(monkeypatch, capsys):
     assert testobj.albums_to_update == {}
     assert capsys.readouterr().out == (
             f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
-            "called Application.setOverrideCursor with arg MockCursor\n"
+            "called Application.setOverrideCursor with arg Cursor\n"
             "called dmla.update_albums_by_artist with args"
             " (5, [(15, 'aa', 1, True, []), (0, 'bb', 2, False, [])])\n"
             "called build_album_name for `namespace(id=1, title='xxx', year=2000)`\n"
@@ -2435,7 +2438,7 @@ def test_cmpalb_save_all(monkeypatch, capsys):
     assert testobj.albums_to_update == {}
     assert capsys.readouterr().out == (
             f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
-            "called Application.setOverrideCursor with arg MockCursor\n"
+            "called Application.setOverrideCursor with arg Cursor\n"
             "called dmla.update_albums_by_artist with args"
             " (5, [(15, 'aa', 1, True, []), (0, 'bb', 2, False, [])])\n"
             "called build_album_name for `namespace(id=1, title='xxx', year=2000)`\n"
@@ -2456,7 +2459,7 @@ def test_cmpalb_save_all(monkeypatch, capsys):
     assert testobj.albums_to_update == {}
     assert capsys.readouterr().out == (
             f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
-            "called Application.setOverrideCursor with arg MockCursor\n"
+            "called Application.setOverrideCursor with arg Cursor\n"
             # "called dmla.update_albums_by_artist with args"
             # " (5, [(15, 'aa', 1, True, []), (0, 'bb', 2, False, [])])\n"
             "called build_album_name for `namespace(id=10, title='xxx', year=2000)`\n"
@@ -2567,7 +2570,7 @@ def test_newalb_update(monkeypatch, capsys):
     assert capsys.readouterr().out == ('called NewAlbumDialog.__init__\n'
                                        'called LineEdit.__init__ with args ()\n'
                                        'called LineEdit.__init__ with args ()\n'
-                                       'called CheckBox.__init__\n')
+                                       'called CheckBox.__init__ with args () {}\n')
     testobj.update()
     assert testobj.parent().data == ('x', 'y', False)
     assert capsys.readouterr().out == ('called LineEdit.text\n'
@@ -2620,7 +2623,8 @@ def setup_cmptrk(monkeypatch, capsys, widgets=True):
         testobj.clementine_tracks = mockqtw.MockTreeWidget()
         testobj.albums_tracks = mockqtw.MockTreeWidget()
         output += ('called ComboBox.__init__\ncalled ComboBox.__init__\n'
-                   'called Tree.__init__\ncalled Tree.__init__\n')
+                   'called TreeWidget.__init__ with args () {}\n'
+                   'called TreeWidget.__init__ with args () {}\n')
     assert capsys.readouterr().out == output
     return testobj
 
@@ -2752,28 +2756,28 @@ def test_cmptrk_refresh_screen(monkeypatch, capsys):
     testobj._parent.albums_map = {}
     assert testobj.refresh_screen() == 'Please match some artists and albums first'
     assert not testobj.modified
-    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg `False`\n'
+    assert capsys.readouterr().out == 'called PushButton.setEnabled with arg False\n'
     monkeypatch.setattr(testee.dmlc, 'list_artists', mock_artists)
     testobj.modified = True
     testobj._parent.artist_map = {'xx': 'yy'}
     testobj._parent.albums_map = {'xx': ['zz']}
     assert testobj.refresh_screen(modifyoff=False) == ''
     assert testobj.modified
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `True`\n"
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg True\n"
                                        "called dmlc.list_artists\n"
                                        "called ComboBox.clear\n"
                                        "called ComboBox.addItems with arg ['xx']\n")
     testobj.modified = False
     assert testobj.refresh_screen(album='yy', modifyoff=False) == ''
     assert not testobj.modified
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `False`\n"
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg False\n"
                                        "called dmlc.list_artists\n"
                                        "called ComboBox.clear\n"
                                        "called ComboBox.addItems with arg ['xx']\n"
                                        "called ComboBox.setCurrentIndex with arg `yy`\n")
     monkeypatch.setattr(testobj.artists_list, 'setCurrentIndex', mock_setindex)
     assert testobj.refresh_screen(artist='xx') == ''
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `False`\n"
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg False\n"
                                        "called dmlc.list_artists\n"
                                        "called ComboBox.clear\n"
                                        "called ComboBox.addItems with arg ['xx']\n"
@@ -2782,7 +2786,7 @@ def test_cmptrk_refresh_screen(monkeypatch, capsys):
     monkeypatch.setattr(testee.dmlc, 'list_artists', lambda *x: [])
     counter = 0
     assert testobj.refresh_screen(artist='xx') == 'This artist has not been matched yet'
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `False`\n"
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg False\n"
                                        "called ComboBox.clear\n"
                                        "called ComboBox.addItems with arg []\n"
                                        "called Tree.setCurrentIndex\n")
@@ -2832,32 +2836,32 @@ def test_cmptrk_update_navigation_buttons(monkeypatch, capsys):
     testobj.c_artists = ['x', 'y']
     testobj.c_albums = ['a', 'b']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `False`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `False`\n")
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg False\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg False\n")
 
     monkeypatch.setattr(testobj.artists_list, 'currentIndex', lambda *x: 1)
     monkeypatch.setattr(testobj.albums_list, 'currentIndex', lambda *x: 1)
     testobj.c_artists = ['x']
     testobj.c_albums = ['y']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n")
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n")
 
     testobj.c_artists = ['x', 'y']
     testobj.c_albums = ['a', 'b']
     testobj.update_navigation_buttons()
-    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `False`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `True`\n"
-                                       "called PushButton.setEnabled with arg `False`\n")
+    assert capsys.readouterr().out == ("called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg False\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg True\n"
+                                       "called PushButton.setEnabled with arg False\n")
 
 def test_cmptrk_get_tracks(monkeypatch, capsys):
     """unittest for albumsmatcher.CompareTracks.get_tracks
@@ -2961,7 +2965,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        "called read_album_tracks with args ('bb', 'xx', 'yy')\n"
                                        "called Tree.addTopLevelItem\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `True`\n')
+                                       'called PushButton.setEnabled with arg True\n')
     # 1180: len(c_tracks) != len(a_tracks)
     monkeypatch.setattr(testee, 'read_album_tracks', mock_read_2)
     testobj.get_tracks()
@@ -2973,7 +2977,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        'called ComboBox.count for albums_list\n'
                                        "called read_album_tracks with args ('bb', 'xx', 'yy')\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `True`\n')
+                                       'called PushButton.setEnabled with arg True\n')
     monkeypatch.setattr(testee, 'read_album_tracks', mock_read_3)
     testobj.get_tracks()
     assert testobj.c_album == 'yy'
@@ -2984,7 +2988,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        'called ComboBox.count for albums_list\n'
                                        "called read_album_tracks with args ('bb', 'xx', 'yy')\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `True`\n')
+                                       'called PushButton.setEnabled with arg True\n')
     monkeypatch.setattr(testee, 'read_album_tracks', mock_read_4)
     testobj.get_tracks()
     assert testobj.c_album == 'yy'
@@ -2994,7 +2998,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        'called ComboBox.count for artists_list\n'
                                        'called ComboBox.count for albums_list\n'
                                        "called read_album_tracks with args ('bb', 'xx', 'yy')\n"
-                                       'called PushButton.setEnabled with arg `False`\n')
+                                       'called PushButton.setEnabled with arg False\n')
     monkeypatch.setattr(testee, 'read_album_tracks', mock_read_5)
     testobj.get_tracks()
     assert testobj.c_album == 'yy'
@@ -3008,7 +3012,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        "called Tree.addTopLevelItem\n"
                                        "called Tree.addTopLevelItem\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `False`\n')
+                                       'called PushButton.setEnabled with arg False\n')
     return
     # 1190-91: IndexError (not found) bij vergelijking r. 1185
     # volgens mij kan dit niet (meer)
@@ -3031,7 +3035,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        'called ComboBox.count for albums_list\n'
                                        "called Tree.addTopLevelItem\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `True`\n')
+                                       'called PushButton.setEnabled with arg True\n')
     monkeypatch.setattr(testee, 'read_album_tracks', lambda *x: (['a'], ['aa']))
     testobj.get_tracks()
     assert testobj.c_album == 'yy'
@@ -3042,7 +3046,7 @@ def test_cmptrk_get_tracks(monkeypatch, capsys):
                                        'called ComboBox.count for albums_list\n'
                                        "called Tree.addTopLevelItem\n"
                                        "called Tree.addTopLevelItem\n"
-                                       'called PushButton.setEnabled with arg `True`\n')
+                                       'called PushButton.setEnabled with arg True\n')
 
 def test_cmptrk_next_artist(monkeypatch, capsys):
     """unittest for albumsmatcher.CompareTracks.next_artist
@@ -3149,7 +3153,7 @@ def test_cmptrk_copy_tracks(monkeypatch, capsys):
     testobj.copy_tracks()
     assert capsys.readouterr().out == ('called Tree.topLevelItem with index 0\n'
                                        'called Cursor.__init__ with arg waitcursor\n'
-                                       'called Application.setOverrideCursor with arg MockCursor\n'
+                                       'called Application.setOverrideCursor with arg Cursor\n'
                                        'called dmla.update_album_tracknames with args'
                                        " ({'x': 'y'}, [(1, 'itemtext')])\n"
                                        'called Application.restoreOverrideCursor\n'
